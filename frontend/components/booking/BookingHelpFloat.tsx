@@ -8,18 +8,23 @@ import { site } from "@/lib/site";
 import type { Lang } from "@/lib/routes";
 
 /**
- * Плавающая кнопка WhatsApp поверх развёрнутой формы Exely.
+ * Плавающая кнопка WhatsApp на телефоне, когда гость смотрит номера в Exely.
  *
- * На телефоне после «Найти» виджет Exely забирает страницу целиком: переносит
- * свой контейнер #be-booking-form в <body>, растягивает его на весь экран
- * (position: absolute, z-index 2147483630) и всем остальным элементам body
- * ставит display: none — шапке, подвалу, нашему блоку BookingHelp. Гость
- * сравнивает номера и цены именно в этом режиме, и спросить ему было не у кого.
+ * Блок BookingHelp над формой на телефоне гость не видит: виджет Exely на
+ * каждом шаге прокручивает страницу к своему началу, а иногда (не всегда —
+ * проверено 2026-12-05 на одном и том же адресе) разворачивается на весь
+ * экран: переносит #be-booking-form в <body>, ставит ему z-index 2147483630, а
+ * всем остальным элементам body — display: none, вместе с шапкой и нашими
+ * блоками. Сравнивает номера и цены гость как раз в этот момент.
  *
- * Поэтому кнопку создаём, только когда виджет развернулся, и отдельным узлом в
- * конце body: узлы, которые были на месте при разворачивании, виджет скрыл бы.
- * Появляется через 10 секунд — тем, кто выбрал сразу, она не нужна. Стоит
- * справа над нижней панелью виджета (цена и «далее», около 90 px).
+ * Поэтому кнопка — отдельный узел в конце body, поверх виджета. Если виджет
+ * развернулся уже после её появления и спрятал узел, создаём его заново.
+ *
+ * Когда показывать. Только на телефоне (на компьютере блок над формой виден),
+ * через 10 секунд на странице и когда форма выросла выше полутора экранов —
+ * это список номеров, тариф или данные гостя. На первом шаге (даты и «Найти»)
+ * форма короткая, и кнопка закрыла бы «Найти». Стоит справа над нижней
+ * панелью виджета (цена и «далее», около 90 px).
  */
 const T = {
   ru: { label: "Спросить", aria: "Спросить в WhatsApp", message: "Здравствуйте! Выбираю номер на сайте, подскажите, пожалуйста." },
@@ -28,47 +33,53 @@ const T = {
 
 const DELAY_MS = 10_000;
 
-function widgetIsFullscreen(): boolean {
+/** Форма Exely на шаге с номерами: заметно выше экрана. */
+function widgetShowsRooms(): boolean {
   const form = document.getElementById("be-booking-form");
-  return !!form && form.style.position === "absolute" && Number(form.style.zIndex) > 1_000_000;
+  return !!form && form.getBoundingClientRect().height > window.innerHeight * 1.5;
 }
 
 export function BookingHelpFloat({ lang = "ru" }: { lang?: Lang }) {
   const [host, setHost] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)");
     let node: HTMLDivElement | null = null;
-    let timer = 0;
+    let ready = false;
 
-    const sync = () => {
-      if (widgetIsFullscreen()) {
-        if (node || timer) return;
-        timer = window.setTimeout(() => {
-          timer = 0;
-          if (node || !widgetIsFullscreen()) return;
-          node = document.createElement("div");
-          document.body.appendChild(node);
-          setHost(node);
-        }, DELAY_MS);
-      } else {
-        if (timer) {
-          window.clearTimeout(timer);
-          timer = 0;
-        }
-        if (node) {
-          node.remove();
-          node = null;
-          setHost(null);
-        }
-      }
+    const drop = () => {
+      if (!node) return;
+      node.remove();
+      node = null;
+      setHost(null);
     };
 
+    const sync = () => {
+      if (!ready || !phone.matches || !widgetShowsRooms()) {
+        drop();
+        return;
+      }
+      // Узел на месте и виден — ничего не делаем. Спрятан виджетом — заново.
+      if (node && node.isConnected && node.style.display !== "none") return;
+      node?.remove();
+      node = document.createElement("div");
+      document.body.appendChild(node);
+      setHost(node);
+    };
+
+    const timer = window.setTimeout(() => {
+      ready = true;
+      sync();
+    }, DELAY_MS);
+    // Размер формы меняется внутри iframe и событий не даёт — проверяем
+    // по изменениям в body и раз в секунду.
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { attributes: true, attributeFilter: ["style"], subtree: true, childList: true });
-    sync();
+    const poll = window.setInterval(sync, 1000);
     return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(poll);
       observer.disconnect();
-      if (timer) window.clearTimeout(timer);
       node?.remove();
     };
   }, []);
