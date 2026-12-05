@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { BeBookingForm } from "@/components/be-forms/BeBookingForm";
+import { BookingHelp } from "@/components/booking/BookingHelp";
+import { BookingHelpFloat } from "@/components/booking/BookingHelpFloat";
 import { DirectBadge } from "@/components/ui/DirectBadge";
 import { siteEn } from "@/lib/en";
 
@@ -38,7 +40,11 @@ export default function BookingPageEn() {
           <span>{siteEn.policy.cancellation.split(".")[0]}.</span>
         </div>
 
+        <BookingHelp lang="en" />
+
         <BeBookingForm />
+        <BookingHelp lang="en" className="mt-8 md:hidden" />
+        <BookingHelpFloat lang="en" />
       </div>
     </>
   );

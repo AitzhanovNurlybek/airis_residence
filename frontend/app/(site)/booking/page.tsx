@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import {BeBookingForm} from "@/components/be-forms/BeBookingForm";
+import { BookingHelp } from "@/components/booking/BookingHelp";
+import { BookingHelpFloat } from "@/components/booking/BookingHelpFloat";
 
 export const metadata: Metadata = pageMetadata({
   // Было «Бронирование номера в отеле Airis Residence, Алматы - Официальный
@@ -30,7 +32,11 @@ export default async function BookingPage() {
               Забронировать номер
             </h1>
 
+            <BookingHelp />
+
             <BeBookingForm />
+            <BookingHelp className="mt-8 md:hidden" />
+            <BookingHelpFloat />
           </div>
       </div>
     </>
