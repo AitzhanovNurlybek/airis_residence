@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { reachGoal } from "@/lib/metrika";
+
 type Gtag = (...args: unknown[]) => void;
 
 /**
@@ -24,6 +26,8 @@ type Gtag = (...args: unknown[]) => void;
  */
 export function BookingPageEvent() {
   useEffect(() => {
+    // Та же цель в Яндекс Метрике — по ней учится Директ.
+    reachGoal("booking_click");
     let tries = 0;
     const timer = window.setInterval(() => {
       const gtag = (window as unknown as { gtag?: Gtag }).gtag;

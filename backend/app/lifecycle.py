@@ -342,6 +342,56 @@ async def plan_from_bookings(session: AsyncSession, settings: Any) -> list[Plann
     return planned
 
 
+async def plan_reviews_from_bookings(session: AsyncSession, settings: Any) -> list[Planned]:
+    """Просьба об отзыве на следующий день после выезда — по перенесённым броням.
+
+    До 2026-12-05 просьба считалась только по уведомлениям Exely
+    (plan_from_calendar), а в них телефона гостя нет: «завтра ждём» с 28.10
+    уходило по броням с телефоном из PMS API, а отзыв за месяц не ушёл ни
+    разу. Здесь — тот же источник, что у «завтра ждём».
+    """
+    from .db import ExelyBooking  # noqa: PLC0415
+
+    вчера = hotel_today() - timedelta(days=1)
+    rows = list((
+        await session.execute(
+            select(ExelyBooking)
+            .where(ExelyBooking.check_out == вчера)
+            .where(ExelyBooking.guest_phone != "")
+        )
+    ).scalars().all())
+    if not rows:
+        return []
+    ключи = {f"отзыв:{r.number}" for r in rows}
+    уже = set((await session.execute(
+        select(ExelyEvent.event_key).where(ExelyEvent.event_key.in_(ключи)))).scalars().all())
+    свои = {*getattr(settings, "lead_notify_numbers", []), *getattr(settings, "corp_notify_numbers", [])}
+
+    # Две брони на один телефон — одна просьба: два одинаковых сообщения
+    # подряд — то, за что WhatsApp блокирует номера.
+    по_телефону: dict[str, list[Any]] = {}
+    for r in rows:
+        статус = str(r.status or "").strip().casefold().replace(" ", "").replace("-", "_")
+        if статус in CANCELLED or f"отзыв:{r.number}" in уже or r.guest_phone in свои:
+            continue
+        по_телефону.setdefault(r.guest_phone, []).append(r)
+
+    planned: list[Planned] = []
+    for телефон, брони in по_телефону.items():
+        первая = брони[0]
+        номера = tuple(b.number for b in брони)
+        values = {
+            "name": первая.first_name or первая.guest_name or "Здравствуйте",
+            "number": ", ".join(номера),
+            "review_url": review_url(телефон),
+        }
+        planned.append(Planned(
+            телефон, render(for_guest(AFTER_DEPARTURE, телефон), **values),
+            f"вчера выезд по броне {номера[-1]}", numbers=номера,
+            history_note=f"(выезд {вчера:%d.%m.%Y}, бронь {', '.join(номера)}) "))
+    return planned
+
+
 async def run(session: AsyncSession, settings: Any, *, dry_run: bool = False) -> dict[str, Any]:
     """Разобрать поводы и отправить сообщения."""
     planned = await plan_from_events(session, settings)
@@ -356,6 +406,8 @@ async def run(session: AsyncSession, settings: Any, *, dry_run: bool = False) ->
     календарь = await plan_from_calendar(session, settings)
     по_календарю = {p.reason for p in календарь}
     календарь += [p for p in await plan_from_bookings(session, settings)
+                  if p.reason not in по_календарю]
+    календарь += [p for p in await plan_reviews_from_bookings(session, settings)
                   if p.reason not in по_календарю]
     for item in календарь:
         if item.reason.split()[-1] in just_confirmed:

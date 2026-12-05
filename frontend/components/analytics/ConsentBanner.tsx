@@ -2,16 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { CONSENT_GRANTED_EVENT, CONSENT_KEY as KEY, needsConsent } from "@/lib/consent";
 import type { Lang } from "@/lib/routes";
-
-const KEY = "airis-consent";
-
-/** Часовые пояса «Europe/…», где согласие не требуется: Россия, Беларусь, Турция и т. п. */
-const NOT_CONSENT_ZONES = new Set([
-  "Europe/Moscow", "Europe/Minsk", "Europe/Kaliningrad", "Europe/Samara", "Europe/Volgograd",
-  "Europe/Kirov", "Europe/Astrakhan", "Europe/Saratov", "Europe/Ulyanovsk", "Europe/Simferopol",
-  "Europe/Istanbul",
-]);
 
 type Gtag = (...args: unknown[]) => void;
 
@@ -50,8 +42,7 @@ export function ConsentBanner({ lang = "ru" }: { lang?: Lang }) {
     } catch {
       return;
     }
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (zone.startsWith("Europe/") && !NOT_CONSENT_ZONES.has(zone)) setShow(true);
+    if (needsConsent()) setShow(true);
   }, []);
 
   function answer(granted: boolean) {
@@ -67,6 +58,8 @@ export function ConsentBanner({ lang = "ru" }: { lang?: Lang }) {
         ad_personalization: "granted",
         analytics_storage: "granted",
       });
+      // Яндекс Метрика ждёт этого сигнала (YandexMetrika.tsx).
+      window.dispatchEvent(new Event(CONSENT_GRANTED_EVENT));
     }
     setShow(false);
   }

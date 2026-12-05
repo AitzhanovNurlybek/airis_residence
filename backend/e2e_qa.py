@@ -5653,6 +5653,87 @@ async def qa_guest_phones() -> None:
         await _убрать()
 
 
+async def qa_review_after_departure() -> None:
+    """Просьба об отзыве после выезда — по броням с телефоном.
+
+    До 2026-12-05 она считалась только по уведомлениям Exely, где телефона
+    нет, и за месяц не ушла ни разу, хотя «завтра ждём» уходило каждый день.
+    """
+    head("Отзыв после выезда — по броням с телефоном")
+
+    from datetime import timedelta as _td  # noqa: PLC0415
+
+    import app.db as _db  # noqa: PLC0415
+    from sqlalchemy import delete as _delete  # noqa: PLC0415
+
+    from app.almaty import today as _today  # noqa: PLC0415
+    from app.lifecycle import plan_reviews_from_bookings  # noqa: PLC0415
+
+    await _db.init_db()
+    S = _db.SessionLocal
+    B = _db.ExelyBooking
+    вчера = _today() - _td(days=1)
+    номера = ["QA-RV-1", "QA-RV-2", "QA-RV-3", "QA-RV-4", "QA-RV-5", "QA-RV-6", "QA-RV-7"]
+
+    class _Settings:
+        lead_notify_numbers = ["77019990025"]
+        corp_notify_numbers: list = []
+        hotel_phone = ""
+
+    async def _убрать() -> None:
+        async with S() as ses:
+            await ses.execute(_delete(B).where(B.number.in_(номера)))
+            await ses.execute(_delete(_db.ExelyEvent).where(_db.ExelyEvent.event_key.like("отзыв:QA-RV-%")))
+            await ses.commit()
+
+    await _убрать()
+    try:
+        async with S() as ses:
+            ses.add_all([
+                B(number="QA-RV-1", status="Active", first_name="Aigerim", guest_name="Qarev Aigerim",
+                  check_in=вчера - _td(days=2), check_out=вчера, guest_phone="77019990021"),
+                B(number="QA-RV-2", status="Active", first_name="James", guest_name="Qarev James",
+                  check_in=вчера - _td(days=1), check_out=вчера, guest_phone="447000990021"),
+                B(number="QA-RV-3", status="Active", first_name="Nophone", check_in=вчера - _td(days=1),
+                  check_out=вчера, guest_phone=""),
+                B(number="QA-RV-4", status="Cancelled", first_name="Cancel", check_in=вчера - _td(days=1),
+                  check_out=вчера, guest_phone="77019990024"),
+                B(number="QA-RV-5", status="Active", first_name="Own", check_in=вчера - _td(days=1),
+                  check_out=вчера, guest_phone="77019990025"),
+                B(number="QA-RV-6", status="Active", first_name="Aigerim", check_in=вчера - _td(days=2),
+                  check_out=вчера, guest_phone="77019990021"),
+                B(number="QA-RV-7", status="Active", first_name="Later", check_in=вчера,
+                  check_out=вчера + _td(days=2), guest_phone="77019990027"),
+            ])
+            await ses.commit()
+
+        async with S() as ses:
+            план = [p for p in await plan_reviews_from_bookings(ses, _Settings()) if "QA-RV" in p.reason]
+        причины = " ".join(p.reason for p in план)
+        тексты = {p.phone: p.text for p in план}
+        check("отзыв: казахстанскому гостю — ссылка на 2ГИС",
+              "2gis.kz" in тексты.get("77019990021", "") and тексты.get("77019990021", "").startswith("Aigerim"),
+              тексты.get("77019990021", "")[:200])
+        check("отзыв: иностранцу — по-английски и TripAdvisor",
+              "tripadvisor" in тексты.get("447000990021", "") and "thank you" in тексты.get("447000990021", ""),
+              тексты.get("447000990021", "")[:200])
+        check("отзыв: без телефона, отменённым, своим номерам и не выехавшим — нет",
+              not any(n in причины for n in ("QA-RV-3", "QA-RV-4", "QA-RV-5", "QA-RV-7")), причины)
+        check("отзыв: две брони на один телефон — одно сообщение",
+              sum(1 for p in план if p.phone == "77019990021") == 1, причины)
+
+        async with S() as ses:
+            for номер in ("QA-RV-1", "QA-RV-6", "QA-RV-2"):
+                ses.add(_db.ExelyEvent(event_key=f"отзыв:{номер}", kind="lifecycle", booking_number=номер,
+                                       guest_phone="", payload="", handled=True))
+            await ses.commit()
+        async with S() as ses:
+            второй = [p for p in await plan_reviews_from_bookings(ses, _Settings()) if "QA-RV" in p.reason]
+        check("отзыв: второй раз не уходит", not второй, str([p.reason for p in второй]))
+    finally:
+        await _убрать()
+
+
 def _select_phones(model, numbers):  # noqa: ANN001, ANN202
     from sqlalchemy import select as _select  # noqa: PLC0415
 
@@ -6866,6 +6947,7 @@ async def main() -> int:
     await qa_reception_arrival()
     await qa_arrival_from_booking()
     await qa_guest_phones()
+    await qa_review_after_departure()
     await qa_fresh_booking()
     await qa_chat_lessons()
     await qa_daily_check()

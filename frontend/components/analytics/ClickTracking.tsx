@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { reachGoal } from "@/lib/metrika";
+
 type Gtag = (...args: unknown[]) => void;
 
 /**
@@ -25,6 +27,7 @@ export function ClickTracking() {
       if (!name) return;
       const gtag = (window as unknown as { gtag?: Gtag }).gtag;
       if (gtag) gtag("event", name, { link_url: href, page_path: window.location.pathname });
+      reachGoal(name);
     }
     document.addEventListener("click", onClick, { capture: true });
     return () => document.removeEventListener("click", onClick, { capture: true });

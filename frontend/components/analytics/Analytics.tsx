@@ -2,6 +2,7 @@ import Script from "next/script";
 
 import { ConsentBanner } from "./ConsentBanner";
 import { ClickTracking } from "./ClickTracking";
+import { YandexMetrika } from "./YandexMetrika";
 import type { Lang } from "@/lib/routes";
 
 /**
@@ -61,6 +62,7 @@ export function Analytics({ lang = "ru" }: { lang?: Lang }) {
       </Script>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
       <ClickTracking />
+      <YandexMetrika />
       <ConsentBanner lang={lang} />
     </>
   );
