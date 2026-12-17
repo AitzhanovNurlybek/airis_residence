@@ -12,10 +12,10 @@ import type { Lang } from "@/lib/routes";
  * мессенджеры скрыты правилом в be-style.css, чтобы не налезать на корзину
  * виджета. Гость, который засомневался, просто закрывал вкладку.
  *
- * Ссылка ведёт на бота (site.contacts.whatsapp): он отвечает сразу и знает
- * цены и свободные номера на даты. Текст сообщения заполнен заранее — гостю
- * остаётся нажать «Отправить», а бот видит, что человек пришёл со страницы
- * брони. Клик считает ClickTracking (whatsapp_click в GA4 и Метрике).
+ * Ссылка — site.contacts.whatsapp (бот или, пока он не работает, ресепшен).
+ * Текст сообщения заполнен заранее — гостю остаётся нажать «Отправить», а
+ * отвечающий видит, что человек пришёл со страницы брони. Обещаем только
+ * «круглосуточно»: «отвечаем сразу» верно для бота, но не для стойки. Клик считает ClickTracking (whatsapp_click в GA4 и Метрике).
  *
  * На странице блок стоит дважды: над формой и под ней (только телефоны).
  * Виджет Exely при загрузке и на каждом шаге сам прокручивает страницу к
@@ -25,13 +25,13 @@ import type { Lang } from "@/lib/routes";
 const T = {
   ru: {
     title: "Сомневаетесь с номером или датами?",
-    text: "Напишите в WhatsApp: подберём номер и назовём цену на ваши даты. Отвечаем сразу, круглосуточно.",
+    text: "Напишите в WhatsApp: подберём номер и назовём цену на ваши даты. Стойка на связи круглосуточно.",
     button: "Спросить в WhatsApp",
     message: "Здравствуйте! Выбираю номер на сайте, подскажите, пожалуйста.",
   },
   en: {
     title: "Not sure about the room or dates?",
-    text: "Message us on WhatsApp: we'll suggest a room and quote the price for your dates. We reply right away, 24/7.",
+    text: "Message us on WhatsApp: we'll suggest a room and quote the price for your dates. Our front desk is available 24/7.",
     button: "Ask on WhatsApp",
     message: "Hello! I'm choosing a room on your website, could you help?",
   },
