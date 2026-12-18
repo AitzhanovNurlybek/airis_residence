@@ -72,7 +72,7 @@ function CheckTimes({ floating = false, lang = "ru" }: { floating?: boolean; lan
 export function About({ lang = "ru" }: { lang?: Lang }) {
   const en = lang === "en";
   const list = en ? pointsEn : points;
-  const altRoom = en ? "Standart room at Airis Residence" : "Номер Standart в отеле Airis Residence";
+  const altRoom = en ? "24/7 front desk at Airis Residence" : "Круглосуточная стойка регистрации Airis Residence";
   const altBath = en ? "Bathroom in a room at Airis Residence" : "Ванная комната в номере Airis Residence";
   const ref = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -123,7 +123,7 @@ export function About({ lang = "ru" }: { lang?: Lang }) {
             <div className="hidden grid-cols-5 gap-3 md:grid">
               <div className="relative col-span-3 aspect-3/4 overflow-hidden rounded-card shadow-lift">
                 <Image
-                  src="/images/rooms/standart/01.jpg"
+                  src="/images/hotel/reception.jpg"
                   alt={altRoom}
                   fill
                   sizes="(max-width: 1024px) 55vw, 34vw"
@@ -150,7 +150,7 @@ export function About({ lang = "ru" }: { lang?: Lang }) {
               style={parallax ? { y: y1, rotate } : undefined}
             >
               <Image
-                src="/images/rooms/standart/01.jpg"
+                src="/images/hotel/reception.jpg"
                 alt={altRoom}
                 fill
                 sizes="34vw"

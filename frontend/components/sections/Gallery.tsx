@@ -8,12 +8,14 @@ import { usePrefersReducedMotion } from "@/lib/useMediaQuery";
 import type { Lang } from "@/lib/routes";
 
 const shotsEn = [
+  { src: "/images/hotel/entrance.jpg", alt: "Entrance to Airis Residence", caption: "Entrance" },
   { src: "/images/hotel/lobby.jpg", alt: "Lobby and lounge at Airis Residence", caption: "Lobby" },
   { src: "/images/rooms/luxe/01.jpg", alt: "Comfort Plus room, 30 m²", caption: "Comfort Plus · 30 m²" },
-  { src: "/images/breakfast/01.jpg", alt: "Breakfast buffet", caption: "Breakfast included" },
+  { src: "/images/hotel/reception.jpg", alt: "24/7 front desk", caption: "Front desk 24/7" },
   { src: "/images/hotel/bath-03.jpg", alt: "Bathroom with a rain shower", caption: "Bathroom" },
+  { src: "/images/hotel/lounge-01.jpg", alt: "Lounge area in the lobby", caption: "Lounge" },
   { src: "/images/rooms/standart-twin/01.jpg", alt: "Standart Twin room", caption: "Standart Twin" },
-  { src: "/images/hotel/detail-01.jpg", alt: "Interior details in a room", caption: "Details" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Sofas by the window in the lobby", caption: "By the window" },
   { src: "/images/rooms/comfort/01.jpg", alt: "Comfort room, 25 m²", caption: "Comfort · 25 m²" },
 ];
 
@@ -23,12 +25,14 @@ const T = {
 } as const;
 
 const shots = [
+  { src: "/images/hotel/entrance.jpg", alt: "Вход в отель Airis Residence", caption: "Вход" },
   { src: "/images/hotel/lobby.jpg", alt: "Лобби и зона отдыха Airis Residence", caption: "Лобби" },
   { src: "/images/rooms/luxe/01.jpg", alt: "Номер Comfort Plus, 30 м²", caption: "Comfort Plus · 30 м²" },
-  { src: "/images/breakfast/01.jpg", alt: "Завтрак — шведский стол", caption: "Завтрак включён" },
+  { src: "/images/hotel/reception.jpg", alt: "Круглосуточная стойка регистрации", caption: "Ресепшн 24/7" },
   { src: "/images/hotel/bath-03.jpg", alt: "Ванная комната с тропическим душем", caption: "Ванная комната" },
+  { src: "/images/hotel/lounge-01.jpg", alt: "Зона отдыха в лобби", caption: "Зона отдыха" },
   { src: "/images/rooms/standart-twin/01.jpg", alt: "Номер Standart Twin", caption: "Standart Twin" },
-  { src: "/images/hotel/detail-01.jpg", alt: "Детали интерьера номера", caption: "Детали" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Диваны у окна в лобби", caption: "У окна" },
   { src: "/images/rooms/comfort/01.jpg", alt: "Номер Comfort, 25 м²", caption: "Comfort · 25 м²" },
 ];
 

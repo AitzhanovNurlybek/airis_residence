@@ -253,7 +253,7 @@ const ruLandings: Article[] = [
     eyebrow: "Завтрак включён",
     h1: "Гостиница с завтраком в Алматы",
     lead: "Завтрак в Airis Residence — шведский стол каждое утро с 7:30 до 10:30: горячие блюда, выпечка, нарезки, фрукты и напитки. Есть халяльный вариант. Не нужно искать кафе и считать отдельный чек.",
-    image: "/images/breakfast/01.jpg",
+    image: "/images/breakfast/03.jpg",
     imageAlt: "Завтрак «шведский стол» в отеле Airis Residence",
     card: "Шведский стол с 7:30 до 10:30, халяльный вариант и что ещё входит в цену.",
     blocks: [
@@ -424,7 +424,7 @@ const ruGuides: Article[] = [
     eyebrow: "Путеводитель",
     h1: "Что посмотреть в центре Алматы рядом с отелем",
     lead: "Отель стоит так, что половину центра можно обойти пешком, а вторую — проехать на метро от станции «Байконур» в 9 минутах от входа. Вот маршрут на день-два, без машины.",
-    image: "/images/hotel/detail-01.jpg",
+    image: "/images/hotel/lounge-01.jpg",
     imageAlt: "Интерьер отеля Airis Residence",
     card: "Театры, музеи, Кок-Тобе, Арбат и Зелёный базар — пешком и на метро.",
     blocks: [
@@ -823,7 +823,7 @@ const enGuides: Article[] = [
     eyebrow: "Almaty guide",
     h1: "Things to do in central Almaty",
     lead: "From the hotel you can cover half of the centre on foot and the other half by metro — Baikonur station is 9 minutes from the door. Here is a one- or two-day plan with no car needed.",
-    image: "/images/hotel/detail-01.jpg",
+    image: "/images/hotel/lounge-01.jpg",
     imageAlt: "Interior of Airis Residence hotel",
     card: "Theatres, museums, Kok-Tobe, the Arbat and the Green Bazaar.",
     blocks: [

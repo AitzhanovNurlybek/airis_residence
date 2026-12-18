@@ -89,7 +89,7 @@ export function hotelJsonLd(rooms: Room[] = fallbackRooms, lang: Lang = "ru") {
     name: site.name,
     legalName: site.legalName,
     url: en ? abs("/en") : BASE_URL,
-    image: [abs("/images/hotel/lobby.jpg"), abs("/images/rooms/standart/01.jpg")],
+    image: [abs("/images/hotel/lobby.jpg"), abs("/images/hotel/facade.jpg")],
     // «34 номеров» — ошибка склонения, а описание из разметки читают и
     // поисковики, и ИИ-помощники, и оно же попадает в выдачу. Число здесь
     // всегда двузначное, поэтому правило простое: 2–4 в конце — «номера»,
