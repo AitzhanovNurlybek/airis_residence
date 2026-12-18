@@ -76,8 +76,8 @@ const ruLandings: Article[] = [
     eyebrow: "Центр Алматы",
     h1: "Гостиница в центре Алматы",
     lead: "Airis Residence стоит в Алмалинском районе, на улице Наурызбай батыра, 134/2. До проспекта Абая — 800 метров, до метро «Байконур» — 700, до театра оперы и балета — километр. При этом здание во дворе, и шума улицы в номерах не слышно.",
-    image: "/images/hotel/lobby.jpg",
-    imageAlt: "Лобби отеля Airis Residence в центре Алматы",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Вход в отель Airis Residence в центре Алматы",
     card: "Где мы стоим, что рядом пешком и почему в номерах тихо.",
     blocks: [
       { type: "h2", text: "Что рядом — пешком" },
@@ -371,8 +371,8 @@ const ruGuides: Article[] = [
     eyebrow: "Путеводитель",
     h1: "Как добраться из аэропорта Алматы в центр",
     lead: "Аэропорт Алматы (ALA) — в 17 км от центра. На такси дорога занимает около получаса, на автобусе — около полутора часов. Ниже все варианты с ценами и пересадками до улицы Наурызбай батыра, 134/2.",
-    image: "/images/hotel/lobby.jpg",
-    imageAlt: "Лобби отеля Airis Residence — конечная точка маршрута из аэропорта",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Вход в отель Airis Residence — конечная точка маршрута из аэропорта",
     card: "Такси, автобусы и трансфер: цены, время в пути и где пересадка.",
     blocks: [
       { type: "airport" },
@@ -424,8 +424,8 @@ const ruGuides: Article[] = [
     eyebrow: "Путеводитель",
     h1: "Что посмотреть в центре Алматы рядом с отелем",
     lead: "Отель стоит так, что половину центра можно обойти пешком, а вторую — проехать на метро от станции «Байконур» в 9 минутах от входа. Вот маршрут на день-два, без машины.",
-    image: "/images/hotel/lounge-01.jpg",
-    imageAlt: "Интерьер отеля Airis Residence",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Отель Airis Residence снаружи",
     card: "Театры, музеи, Кок-Тобе, Арбат и Зелёный базар — пешком и на метро.",
     blocks: [
       { type: "h2", text: "Пешком от отеля" },
@@ -534,7 +534,7 @@ const ruGuides: Article[] = [
     eyebrow: "Путеводитель",
     h1: "Где остановиться в Алматы",
     lead: "Алматы большой, и от района зависит, сколько времени уйдёт на дорогу. Коротко: в первый приезд удобнее всего центр — Алмалинский район. Ниже — чем отличаются районы и кому какой подходит.",
-    image: "/images/hotel/lobby.jpg",
+    image: "/images/hotel/facade.jpg",
     imageAlt: "Отель Airis Residence в Алмалинском районе Алматы",
     card: "Центр, горы или деловой район — какой район выбрать для поездки.",
     blocks: [
@@ -597,8 +597,8 @@ const enLandings: Article[] = [
     eyebrow: "Almaty city centre",
     h1: "A hotel in Almaty city centre",
     lead: "Airis Residence is in the Almaly district, at 134/2 Nauryzbai Batyr Street. Abay Avenue is 800 metres away, Baikonur metro station 700, the Abay Opera and Ballet Theatre one kilometre. Yet the building sits back in a courtyard, so you don't hear the street from your room.",
-    image: "/images/hotel/lobby.jpg",
-    imageAlt: "Lobby of Airis Residence hotel in central Almaty",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Entrance to Airis Residence hotel in central Almaty",
     card: "Where we are, what's within walking distance and why the rooms are quiet.",
     blocks: [
       { type: "h2", text: "Within walking distance" },
@@ -765,8 +765,8 @@ const enGuides: Article[] = [
     eyebrow: "Almaty guide",
     h1: "Almaty Airport to the city centre",
     lead: "Almaty International Airport (ALA) is 17 km from the centre. A taxi takes about half an hour, a bus about an hour and a half. Here are all the options, with prices and changes, to 134/2 Nauryzbai Batyr Street.",
-    image: "/images/hotel/lobby.jpg",
-    imageAlt: "Lobby of Airis Residence — the end of your ride from the airport",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Entrance to Airis Residence — the end of your ride from the airport",
     card: "Taxi, buses and transfer: prices, travel times and where to change.",
     blocks: [
       { type: "airport" },
@@ -823,8 +823,8 @@ const enGuides: Article[] = [
     eyebrow: "Almaty guide",
     h1: "Things to do in central Almaty",
     lead: "From the hotel you can cover half of the centre on foot and the other half by metro — Baikonur station is 9 minutes from the door. Here is a one- or two-day plan with no car needed.",
-    image: "/images/hotel/lounge-01.jpg",
-    imageAlt: "Interior of Airis Residence hotel",
+    image: "/images/hotel/facade.jpg",
+    imageAlt: "Airis Residence hotel from outside",
     card: "Theatres, museums, Kok-Tobe, the Arbat and the Green Bazaar.",
     blocks: [
       { type: "h2", text: "On foot from the hotel" },
@@ -933,7 +933,7 @@ const enGuides: Article[] = [
     eyebrow: "Almaty guide",
     h1: "Where to stay in Almaty",
     lead: "Almaty is a big city, and where you stay decides how much time you spend getting around. In short: on a first visit the centre — the Almaly district — is the most convenient. Here is how the areas differ and who each one suits.",
-    image: "/images/hotel/lobby.jpg",
+    image: "/images/hotel/facade.jpg",
     imageAlt: "Airis Residence hotel in Almaty's Almaly district",
     card: "The centre, the mountains or the business district — which area suits your trip.",
     blocks: [

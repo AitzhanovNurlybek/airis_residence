@@ -31,7 +31,7 @@ export default async function CorpLoginPage() {
           не появлялся. Слои разложены порядком в разметке. */}
       <div className="absolute inset-0 overflow-hidden">
         <Image
-          src="/images/hotel/lobby.jpg"
+          src="/images/hotel/facade.jpg"
           alt=""
           aria-hidden
           fill

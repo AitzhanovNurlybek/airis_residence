@@ -120,17 +120,19 @@ export function About({ lang = "ru" }: { lang?: Lang }) {
               фотографий уже пять, и без них он короче почти на экран.
               Остаётся время заезда и выезда — его ищут. */}
           <div className="lg:hidden">
-            <div className="hidden grid-cols-5 gap-3 md:grid">
-              <div className="relative col-span-3 aspect-3/4 overflow-hidden rounded-card shadow-lift">
+            {/* Рамки по пропорциям фото: ресепшн вертикальный 9:16,
+                ванная почти квадратная — так ничего не обрезается. */}
+            <div className="hidden grid-cols-5 items-start gap-3 md:grid">
+              <div className="relative col-span-2 aspect-9/16 overflow-hidden rounded-card shadow-lift">
                 <Image
                   src="/images/hotel/reception.jpg"
                   alt={altRoom}
                   fill
-                  sizes="(max-width: 1024px) 55vw, 34vw"
+                  sizes="(max-width: 1024px) 40vw, 34vw"
                   className="object-cover"
                 />
               </div>
-              <div className="relative col-span-2 mt-8 aspect-3/4 overflow-hidden rounded-card border border-white/10 shadow-lift">
+              <div className="relative col-span-3 mt-8 aspect-[1190/1280] overflow-hidden rounded-card border border-white/10 shadow-lift">
                 <Image
                   src="/images/hotel/bath-01.jpg"
                   alt={altBath}
@@ -146,7 +148,7 @@ export function About({ lang = "ru" }: { lang?: Lang }) {
           {/* Десктоп: коллаж со слоями, едущими с разной скоростью */}
           <div className="relative hidden h-[38rem] lg:block">
             <motion.div
-              className="absolute top-0 left-0 h-[72%] w-[68%] overflow-hidden rounded-card shadow-deep"
+              className="absolute top-0 left-[4%] aspect-9/16 h-[82%] overflow-hidden rounded-card shadow-deep"
               style={parallax ? { y: y1, rotate } : undefined}
             >
               <Image
@@ -159,7 +161,7 @@ export function About({ lang = "ru" }: { lang?: Lang }) {
             </motion.div>
 
             <motion.div
-              className="absolute right-0 bottom-0 h-[62%] w-[52%] overflow-hidden rounded-card border border-white/10 shadow-deep"
+              className="absolute right-0 bottom-0 aspect-[1190/1280] h-[62%] overflow-hidden rounded-card border border-white/10 shadow-deep"
               style={parallax ? { y: y2 } : undefined}
             >
               <Image

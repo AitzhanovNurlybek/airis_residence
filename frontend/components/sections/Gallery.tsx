@@ -8,32 +8,34 @@ import { usePrefersReducedMotion } from "@/lib/useMediaQuery";
 import type { Lang } from "@/lib/routes";
 
 const shotsEn = [
-  { src: "/images/hotel/entrance.jpg", alt: "Entrance to Airis Residence", caption: "Entrance" },
-  { src: "/images/hotel/lobby.jpg", alt: "Lobby and lounge at Airis Residence", caption: "Lobby" },
-  { src: "/images/rooms/luxe/01.jpg", alt: "Comfort Plus room, 30 m²", caption: "Comfort Plus · 30 m²" },
-  { src: "/images/hotel/reception.jpg", alt: "24/7 front desk", caption: "Front desk 24/7" },
-  { src: "/images/hotel/bath-03.jpg", alt: "Bathroom with a rain shower", caption: "Bathroom" },
-  { src: "/images/hotel/lounge-01.jpg", alt: "Lounge area in the lobby", caption: "Lounge" },
-  { src: "/images/rooms/standart-twin/01.jpg", alt: "Standart Twin room", caption: "Standart Twin" },
-  { src: "/images/hotel/lounge-03.jpg", alt: "Sofas by the window in the lobby", caption: "By the window" },
-  { src: "/images/rooms/comfort/01.jpg", alt: "Comfort room, 25 m²", caption: "Comfort · 25 m²" },
+  { src: "/images/hotel/entrance.jpg", alt: "Entrance to Airis Residence", ratio: 0.689, caption: "Entrance" },
+  { src: "/images/hotel/lobby.jpg", alt: "Lobby and lounge at Airis Residence", ratio: 0.5625, caption: "Lobby" },
+  { src: "/images/rooms/luxe/01.jpg", alt: "Comfort Plus room, 30 m²", ratio: 0.75, caption: "Comfort Plus · 30 m²" },
+  { src: "/images/hotel/reception.jpg", alt: "24/7 front desk", ratio: 0.5625, caption: "Front desk 24/7" },
+  { src: "/images/hotel/bath-03.jpg", alt: "Bathroom with a rain shower", ratio: 1.03, caption: "Bathroom" },
+  { src: "/images/hotel/lounge-01.jpg", alt: "Lounge area in the lobby", ratio: 0.5625, caption: "Lounge" },
+  { src: "/images/rooms/standart-twin/01.jpg", alt: "Standart Twin room", ratio: 0.75, caption: "Standart Twin" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Sofas by the window in the lobby", ratio: 0.5625, caption: "By the window" },
+  { src: "/images/rooms/comfort/01.jpg", alt: "Comfort room, 25 m²", ratio: 0.75, caption: "Comfort · 25 m²" },
 ];
 
+// ratio — ширина/высота фото. Карточка берёт высоту, а ширину считает
+// по фото, поэтому вертикальные снимки не обрезаются.
 const T = {
   ru: { eyebrow: "Галерея", title: "Как выглядит отель", aria: "Галерея отеля", side: "листайте вбок →", down: "листайте вниз →" },
   en: { eyebrow: "Gallery", title: "What the hotel looks like", aria: "Hotel gallery", side: "swipe sideways →", down: "scroll down →" },
 } as const;
 
 const shots = [
-  { src: "/images/hotel/entrance.jpg", alt: "Вход в отель Airis Residence", caption: "Вход" },
-  { src: "/images/hotel/lobby.jpg", alt: "Лобби и зона отдыха Airis Residence", caption: "Лобби" },
-  { src: "/images/rooms/luxe/01.jpg", alt: "Номер Comfort Plus, 30 м²", caption: "Comfort Plus · 30 м²" },
-  { src: "/images/hotel/reception.jpg", alt: "Круглосуточная стойка регистрации", caption: "Ресепшн 24/7" },
-  { src: "/images/hotel/bath-03.jpg", alt: "Ванная комната с тропическим душем", caption: "Ванная комната" },
-  { src: "/images/hotel/lounge-01.jpg", alt: "Зона отдыха в лобби", caption: "Зона отдыха" },
-  { src: "/images/rooms/standart-twin/01.jpg", alt: "Номер Standart Twin", caption: "Standart Twin" },
-  { src: "/images/hotel/lounge-03.jpg", alt: "Диваны у окна в лобби", caption: "У окна" },
-  { src: "/images/rooms/comfort/01.jpg", alt: "Номер Comfort, 25 м²", caption: "Comfort · 25 м²" },
+  { src: "/images/hotel/entrance.jpg", alt: "Вход в отель Airis Residence", ratio: 0.689, caption: "Вход" },
+  { src: "/images/hotel/lobby.jpg", alt: "Лобби и зона отдыха Airis Residence", ratio: 0.5625, caption: "Лобби" },
+  { src: "/images/rooms/luxe/01.jpg", alt: "Номер Comfort Plus, 30 м²", ratio: 0.75, caption: "Comfort Plus · 30 м²" },
+  { src: "/images/hotel/reception.jpg", alt: "Круглосуточная стойка регистрации", ratio: 0.5625, caption: "Ресепшн 24/7" },
+  { src: "/images/hotel/bath-03.jpg", alt: "Ванная комната с тропическим душем", ratio: 1.03, caption: "Ванная комната" },
+  { src: "/images/hotel/lounge-01.jpg", alt: "Зона отдыха в лобби", ratio: 0.5625, caption: "Зона отдыха" },
+  { src: "/images/rooms/standart-twin/01.jpg", alt: "Номер Standart Twin", ratio: 0.75, caption: "Standart Twin" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Диваны у окна в лобби", ratio: 0.5625, caption: "У окна" },
+  { src: "/images/rooms/comfort/01.jpg", alt: "Номер Comfort, 25 м²", ratio: 0.75, caption: "Comfort · 25 м²" },
 ];
 
 function Caption({ caption, index, total }: { caption: string; index: number; total: number }) {
@@ -100,13 +102,14 @@ function GallerySwipe({ lang }: { lang: Lang }) {
         {list.map((shot, i) => (
           <figure
             key={shot.src}
-            className="relative aspect-4/5 w-[78vw] shrink-0 snap-center overflow-hidden rounded-card border border-white/8 shadow-lift sm:aspect-4/3 sm:w-[62vw] md:w-[46vw]"
+            style={{ aspectRatio: shot.ratio }}
+            className="relative h-[min(118vw,68svh)] max-w-[88vw] shrink-0 snap-center overflow-hidden rounded-card border border-white/8 shadow-lift sm:h-[62svh]"
           >
             <Image
               src={shot.src}
               alt={shot.alt}
               fill
-              sizes="(max-width: 640px) 78vw, (max-width: 768px) 62vw, 46vw"
+              sizes="(max-width: 640px) 70vw, 45vw"
               className="object-cover"
             />
             <div className="absolute inset-0 bg-linear-to-t from-ink-950/85 via-transparent to-transparent" />
@@ -151,13 +154,14 @@ function GalleryScrollDriven({ lang }: { lang: Lang }) {
           {list.map((shot, i) => (
             <figure
               key={shot.src}
-              className="group relative h-[56vh] w-[30vw] shrink-0 overflow-hidden rounded-card border border-white/8 shadow-deep"
+              style={{ aspectRatio: shot.ratio }}
+              className="group relative h-[60vh] shrink-0 overflow-hidden rounded-card border border-white/8 shadow-deep"
             >
               <Image
                 src={shot.src}
                 alt={shot.alt}
                 fill
-                sizes="32vw"
+                sizes="(max-width: 1600px) 40vw, 640px"
                 className="object-cover transition-transform duration-700 can-hover:group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-linear-to-t from-ink-950/85 via-transparent to-transparent" />
