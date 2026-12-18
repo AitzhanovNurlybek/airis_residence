@@ -15,7 +15,7 @@ const shotsEn = [
   { src: "/images/hotel/bath-03.jpg", alt: "Bathroom with a rain shower", ratio: 1.03, caption: "Bathroom" },
   { src: "/images/hotel/lounge-01.jpg", alt: "Lounge area in the lobby", ratio: 0.5625, caption: "Lounge" },
   { src: "/images/rooms/standart-twin/01.jpg", alt: "Standart Twin room", ratio: 0.75, caption: "Standart Twin" },
-  { src: "/images/hotel/lounge-03.jpg", alt: "Sofas by the window in the lobby", ratio: 0.5625, caption: "By the window" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Waiting area in the lobby", ratio: 0.5625, caption: "Waiting area" },
   { src: "/images/rooms/comfort/01.jpg", alt: "Comfort room, 25 m²", ratio: 0.75, caption: "Comfort · 25 m²" },
 ];
 
@@ -34,7 +34,7 @@ const shots = [
   { src: "/images/hotel/bath-03.jpg", alt: "Ванная комната с тропическим душем", ratio: 1.03, caption: "Ванная комната" },
   { src: "/images/hotel/lounge-01.jpg", alt: "Зона отдыха в лобби", ratio: 0.5625, caption: "Зона отдыха" },
   { src: "/images/rooms/standart-twin/01.jpg", alt: "Номер Standart Twin", ratio: 0.75, caption: "Standart Twin" },
-  { src: "/images/hotel/lounge-03.jpg", alt: "Диваны у окна в лобби", ratio: 0.5625, caption: "У окна" },
+  { src: "/images/hotel/lounge-03.jpg", alt: "Зона ожидания в лобби", ratio: 0.5625, caption: "Зона ожидания" },
   { src: "/images/rooms/comfort/01.jpg", alt: "Номер Comfort, 25 м²", ratio: 0.75, caption: "Comfort · 25 м²" },
 ];
 
