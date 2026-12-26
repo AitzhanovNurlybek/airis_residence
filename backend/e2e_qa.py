@@ -6754,6 +6754,22 @@ async def qa_late_arrival() -> None:
         "request": "Приезд", "arrival_date": str(hotel_today() + timedelta(days=1)),
         "arrival_time": "9:00", "needs_action": False})
     check("приезд в 9 утра: про вещи подсказка есть", "оставить вещи до заезда можно" in утро, утро[:300])
+    группа = await _tool_front_desk(гость, {
+        "request": "Пара гостей приедет днём раньше группы, оставят багаж на стойке",
+        "arrival_date": str(hotel_today() + timedelta(days=1)), "needs_action": False},
+        said=["Пару человек приедут пораньше, оставят багаж и уйдут"])
+    check("время не названо, гость сам про багаж: про вещи писать можно (2026-11-26)",
+          "вещи можно оставить на стойке бесплатно" in группа and "не пиши" not in группа,
+          группа[:300])
+
+    from app.concierge import _arrival_note  # noqa: PLC0415
+    история = [{"role": "assistant", "content": [{"type": "text", "text":
+                "[Сообщение отеля] (заезд 25.11.2026, бронь 123) Завтра ждём вас"}]},
+               {"role": "user", "content": "Примерно к 13:00"}]
+    пометка = _arrival_note(история)
+    check("дата заезда из сообщения отеля — в пометке, не переспрашивать (2026-11-25)",
+          "25.11.2026" in пометка and "arrival_date=2026-11-25" in пометка, пометка)
+    check("без сообщения отеля пометки нет", _arrival_note([{"role": "user", "content": "привет"}]) == "")
 
 
 async def qa_web_chat() -> None:
