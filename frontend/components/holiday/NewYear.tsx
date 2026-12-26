@@ -29,7 +29,9 @@ type Flake = {
   spin: number;
   angle: number;
   a: number;
+  z: number; // глубина 0..1: 0 — далеко, 1 — у самого экрана
   sprite: number; // −1 — круглая крупинка, иначе номер кристалла
+  blur: boolean; // ближний план — размытый, как в объективе
 };
 
 /** Рисует кристалл-снежинку из шести лучей с веточками в отдельный canvas. */
@@ -71,9 +73,10 @@ function makeCrystal(px: number, variant: number): HTMLCanvasElement {
 }
 
 /**
- * Снег на canvas: смесь мелких крупинок и крупных кристаллов, которые
- * медленно вращаются и покачиваются. 90 снежинок на компьютере, 45 на
- * телефоне. Не мешает кликам, стоит во фоновой вкладке, выключен для тех,
+ * Объёмный снег на canvas в три плана глубины: далёкие крупинки, средние
+ * кристаллы и крупные размытые у самого экрана. При прокрутке снег
+ * смещается с параллаксом и получает порыв ветра. 110 снежинок на
+ * компьютере, 55 на телефоне. Не мешает кликам, стоит во фоновой вкладке, выключен для тех,
  * кто просил в системе меньше анимации.
  */
 export function Snow() {
@@ -95,25 +98,41 @@ export function Snow() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const sprites = [0, 1, 2].map((v) => makeCrystal(Math.round(64 * dpr), v));
+    // Размытые копии для ближнего плана (боке). Где ctx.filter не
+    // поддерживается (старый Safari), будут просто чёткие.
+    const blurred = sprites.map((sp) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = sp.width;
+      const g = c.getContext("2d")!;
+      g.filter = `blur(${Math.round(3 * dpr)}px)`;
+      g.drawImage(sp, 0, 0);
+      return c;
+    });
     let w = 0;
     let h = 0;
     let flakes: Flake[] = [];
 
+    // Три плана: далёкие мелкие крупинки, средние кристаллы, ближние
+    // крупные и размытые. Чем ближе, тем крупнее, быстрее и сильнее
+    // смещается при прокрутке — так снег кажется объёмным.
     const make = (anyY: boolean): Flake => {
-      const crystal = Math.random() < 0.38;
-      const size = crystal ? 9 + Math.random() * 15 : 1.6 + Math.random() * 3;
+      const roll = Math.random();
+      const z = roll < 0.55 ? Math.random() * 0.35 : roll < 0.9 ? 0.35 + Math.random() * 0.4 : 0.8 + Math.random() * 0.2;
+      const crystal = z > 0.35 && Math.random() < 0.75;
+      const size = crystal ? 8 + z * 26 + Math.random() * 6 : 1.2 + z * 4 + Math.random() * 1.5;
       return {
         x: Math.random() * w,
-        y: anyY ? Math.random() * h : -30,
+        y: anyY ? Math.random() * h : -40,
         size,
-        // Крупные падают чуть быстрее — так снег кажется объёмным
-        vy: 0.3 + size * 0.03 + Math.random() * 0.4,
+        vy: 0.25 + z * 1.1 + Math.random() * 0.25,
         vx: -0.2 + Math.random() * 0.4,
         phase: Math.random() * Math.PI * 2,
         spin: (-0.5 + Math.random()) * 0.02,
         angle: Math.random() * Math.PI,
-        a: crystal ? 0.55 + Math.random() * 0.4 : 0.35 + Math.random() * 0.45,
+        a: z > 0.8 ? 0.35 + Math.random() * 0.25 : 0.4 + z * 0.5 + Math.random() * 0.15,
+        z,
         sprite: crystal ? Math.floor(Math.random() * sprites.length) : -1,
+        blur: z > 0.8,
       };
     };
 
@@ -122,27 +141,35 @@ export function Snow() {
       h = window.innerHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = w < 768 ? 45 : 90;
-      flakes = Array.from({ length: count }, () => make(true));
+      const count = w < 768 ? 55 : 110;
+      flakes = Array.from({ length: count }, () => make(true)).sort((p, q) => p.z - q.z);
     };
     resize();
 
     let raf = 0;
     let last = performance.now();
+    let lastScroll = window.scrollY;
+    let wind = 0; // порыв от прокрутки, затухает сам
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 16.7, 3);
       last = now;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+      // Прокрутка: снег смещается против движения страницы (параллакс)
+      // и получает небольшой порыв — листаешь, и снег «оживает».
+      const sy = window.scrollY;
+      const dy = Math.max(-120, Math.min(120, sy - lastScroll));
+      lastScroll = sy;
+      wind = wind * 0.92 + dy * 0.02;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       for (const f of flakes) {
         f.phase += 0.012 * dt;
-        f.angle += f.spin * dt;
-        f.y += f.vy * dt;
-        f.x += (f.vx + Math.sin(f.phase) * 0.45) * dt;
-        if (f.y > h + 30) Object.assign(f, make(false));
-        if (f.x < -30) f.x = w + 30;
-        if (f.x > w + 30) f.x = -30;
+        f.angle += f.spin * dt * (1 + Math.abs(wind) * 0.3);
+        f.y += f.vy * dt - dy * (0.15 + f.z * 0.55);
+        f.x += (f.vx + Math.sin(f.phase) * (0.25 + f.z * 0.4) + wind * f.z * 0.6) * dt;
+        if (f.y > h + 40) Object.assign(f, make(false));
+        if (f.y < -60) Object.assign(f, make(false), { y: h + 30 });
+        if (f.x < -40) f.x = w + 40;
+        if (f.x > w + 40) f.x = -40;
         ctx.globalAlpha = f.a;
         if (f.sprite < 0) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -154,7 +181,8 @@ export function Snow() {
           const c = Math.cos(f.angle) * dpr;
           const si = Math.sin(f.angle) * dpr;
           ctx.setTransform(c, si, -si, c, f.x * dpr, f.y * dpr);
-          ctx.drawImage(sprites[f.sprite], -f.size / 2, -f.size / 2, f.size, f.size);
+          const img = f.blur ? blurred[f.sprite] : sprites[f.sprite];
+          ctx.drawImage(img, -f.size / 2, -f.size / 2, f.size, f.size);
         }
       }
       ctx.globalAlpha = 1;
@@ -166,6 +194,7 @@ export function Snow() {
       cancelAnimationFrame(raf);
       if (!document.hidden) {
         last = performance.now();
+        lastScroll = window.scrollY;
         raf = requestAnimationFrame(tick);
       }
     };
