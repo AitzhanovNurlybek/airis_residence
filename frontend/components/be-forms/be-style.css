@@ -2,6 +2,9 @@
     width: 100%;
     max-width: 1264px;
     margin: 3rem auto 0;
+    /* Виджет Exely грузится после страницы и вырастает с 0 до ~750 px —
+       подвал и всё ниже прыгали (CLS 0,25). Место держим заранее. */
+    min-height: 740px;
 }
 
 #tl-booking-cart {
@@ -27,6 +30,12 @@
 
 .be-container {
     padding: 0 30px;
+}
+
+/* Форма поиска дат на главной: до загрузки виджета высота 0, потом 336 px,
+   и на телефоне первый экран съезжал на 185 px. Резервируем место. */
+.block-search--main .be-container {
+    min-height: 336px;
 }
 
 body:has(#be-booking-form) .be-socials,
