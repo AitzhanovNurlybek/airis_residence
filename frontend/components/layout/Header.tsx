@@ -10,6 +10,7 @@ import { getBookingHref, bookingLinkTarget } from "@/lib/booking";
 import { homeOf, type Lang } from "@/lib/routes";
 import { buttonClass } from "@/components/ui/Button";
 import { IconClose, IconMenu, IconPhone } from "@/components/ui/Icons";
+import { Garland, Snow } from "@/components/holiday/NewYear";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Logo } from "@/components/ui/Logo";
 
@@ -131,7 +132,9 @@ export function Header({ lang = "ru" }: { lang?: Lang }) {
             </button>
           </div>
         </div>
+        <Garland />
       </header>
+      <Snow />
 
       <AnimatePresence>
         {open && (

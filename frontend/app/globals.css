@@ -220,6 +220,21 @@ svg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Новогоднее оформление (components/holiday/NewYear.tsx): лампочки гирлянды
+   мерцают по очереди. Включается только в сезон, см. lib/holiday.ts. */
+@keyframes ny-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.ny-bulb {
+  animation: ny-twinkle 2.1s ease-in-out infinite;
+}
+
 @keyframes airis-float {
   0%,
   100% {

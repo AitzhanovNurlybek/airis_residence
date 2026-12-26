@@ -16,6 +16,7 @@ import { rooms as roomsWord } from "@/lib/plural";
 import { formatPriceEn, siteEn } from "@/lib/en";
 import { DirectBadge } from "@/components/ui/DirectBadge";
 import type { Lang } from "@/lib/routes";
+import { NewYearChip } from "@/components/holiday/NewYear";
 
 // Фон первого экрана — облёт отеля из «Отель в 3D» (2026-11-25): 5 с,
 // первый и последний кадр совпадают, поэтому петля без шва. Раньше здесь было
@@ -200,6 +201,8 @@ export function Hero({
           >
             <DirectBadge lang={lang} />
           </motion.div>
+
+          <NewYearChip lang={lang} />
 
           {lang === "ru" && (
             <motion.a
