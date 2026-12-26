@@ -10,7 +10,7 @@ import { getBookingHref, bookingLinkTarget } from "@/lib/booking";
 import { homeOf, type Lang } from "@/lib/routes";
 import { buttonClass } from "@/components/ui/Button";
 import { IconClose, IconMenu, IconPhone } from "@/components/ui/Icons";
-import { Garland, Snow } from "@/components/holiday/NewYear";
+import { Garland, SantaHat, Snow } from "@/components/holiday/NewYear";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { Logo } from "@/components/ui/Logo";
 
@@ -76,8 +76,9 @@ export function Header({ lang = "ru" }: { lang?: Lang }) {
         style={{ height: "var(--header-h)" }}
       >
         <div className="container-page flex h-full items-center justify-between gap-6">
-          <Link href={homeOf(lang)} aria-label={`${site.name} — ${t.home}`} className="shrink-0">
+          <Link href={homeOf(lang)} aria-label={`${site.name} — ${t.home}`} className="relative shrink-0">
             <Logo className="h-8 w-auto md:h-9" />
+            <SantaHat />
           </Link>
 
           <nav className="hidden items-center gap-5 xl:flex 2xl:gap-7" aria-label={t.nav}>

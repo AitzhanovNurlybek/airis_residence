@@ -19,17 +19,73 @@ export function useNewYear(): boolean {
 
 /* ─────────── Снег ─────────── */
 
-type Flake = { x: number; y: number; r: number; vy: number; vx: number; phase: number; a: number };
+type Flake = {
+  x: number;
+  y: number;
+  size: number;
+  vy: number;
+  vx: number;
+  phase: number;
+  spin: number;
+  angle: number;
+  a: number;
+  sprite: number; // −1 — круглая крупинка, иначе номер кристалла
+};
+
+/** Рисует кристалл-снежинку из шести лучей с веточками в отдельный canvas. */
+function makeCrystal(px: number, variant: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = c.height = px;
+  const g = c.getContext("2d")!;
+  const r = px / 2 - 2;
+  g.translate(px / 2, px / 2);
+  g.strokeStyle = "rgba(255,255,255,0.95)";
+  g.lineCap = "round";
+  g.lineWidth = Math.max(1, px / 26);
+  g.shadowColor = "rgba(190,220,255,0.9)";
+  g.shadowBlur = px / 8;
+  for (let i = 0; i < 6; i++) {
+    g.save();
+    g.rotate((i * Math.PI) / 3);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -r);
+    // Веточки: у разных вариантов разная длина и положение
+    const twigs = variant === 0 ? [0.45, 0.72] : variant === 1 ? [0.35, 0.6, 0.82] : [0.55];
+    for (const t of twigs) {
+      const len = r * (variant === 2 ? 0.42 : 0.26) * (1.1 - t * 0.5);
+      g.moveTo(0, -r * t);
+      g.lineTo(-len, -r * t - len);
+      g.moveTo(0, -r * t);
+      g.lineTo(len, -r * t - len);
+    }
+    g.stroke();
+    g.restore();
+  }
+  // Сердцевина
+  g.beginPath();
+  g.arc(0, 0, Math.max(1.2, px / 18), 0, Math.PI * 2);
+  g.fillStyle = "rgba(255,255,255,0.95)";
+  g.fill();
+  return c;
+}
 
 /**
- * Лёгкий снег на canvas: 70 снежинок на компьютере, 35 на телефоне.
- * Не мешает кликам, останавливается во фоновой вкладке, выключен для тех,
+ * Снег на canvas: смесь мелких крупинок и крупных кристаллов, которые
+ * медленно вращаются и покачиваются. 90 снежинок на компьютере, 45 на
+ * телефоне. Не мешает кликам, стоит во фоновой вкладке, выключен для тех,
  * кто просил в системе меньше анимации.
  */
 export function Snow() {
   const on = useNewYear();
   const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLCanvasElement>(null);
+
+  // Класс на <html> включает праздничные стили карточек (globals.css)
+  useEffect(() => {
+    document.documentElement.classList.toggle("ny", on);
+    return () => document.documentElement.classList.remove("ny");
+  }, [on]);
 
   useEffect(() => {
     if (!on || reduced) return;
@@ -38,19 +94,28 @@ export function Snow() {
     if (!canvas || !ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const sprites = [0, 1, 2].map((v) => makeCrystal(Math.round(64 * dpr), v));
     let w = 0;
     let h = 0;
     let flakes: Flake[] = [];
 
-    const make = (anyY: boolean): Flake => ({
-      x: Math.random() * w,
-      y: anyY ? Math.random() * h : -10,
-      r: 0.8 + Math.random() * 2.2,
-      vy: 0.25 + Math.random() * 0.7,
-      vx: -0.15 + Math.random() * 0.3,
-      phase: Math.random() * Math.PI * 2,
-      a: 0.35 + Math.random() * 0.5,
-    });
+    const make = (anyY: boolean): Flake => {
+      const crystal = Math.random() < 0.38;
+      const size = crystal ? 9 + Math.random() * 15 : 1.6 + Math.random() * 3;
+      return {
+        x: Math.random() * w,
+        y: anyY ? Math.random() * h : -30,
+        size,
+        // Крупные падают чуть быстрее — так снег кажется объёмным
+        vy: 0.3 + size * 0.03 + Math.random() * 0.4,
+        vx: -0.2 + Math.random() * 0.4,
+        phase: Math.random() * Math.PI * 2,
+        spin: (-0.5 + Math.random()) * 0.02,
+        angle: Math.random() * Math.PI,
+        a: crystal ? 0.55 + Math.random() * 0.4 : 0.35 + Math.random() * 0.45,
+        sprite: crystal ? Math.floor(Math.random() * sprites.length) : -1,
+      };
+    };
 
     const resize = () => {
       w = window.innerWidth;
@@ -58,7 +123,7 @@ export function Snow() {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = w < 768 ? 35 : 70;
+      const count = w < 768 ? 45 : 90;
       flakes = Array.from({ length: count }, () => make(true));
     };
     resize();
@@ -68,19 +133,31 @@ export function Snow() {
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 16.7, 3);
       last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        f.phase += 0.01 * dt;
+        f.phase += 0.012 * dt;
+        f.angle += f.spin * dt;
         f.y += f.vy * dt;
-        f.x += (f.vx + Math.sin(f.phase) * 0.3) * dt;
-        if (f.y > h + 10) Object.assign(f, make(false));
-        if (f.x < -10) f.x = w + 10;
-        if (f.x > w + 10) f.x = -10;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${f.a})`;
-        ctx.fill();
+        f.x += (f.vx + Math.sin(f.phase) * 0.45) * dt;
+        if (f.y > h + 30) Object.assign(f, make(false));
+        if (f.x < -30) f.x = w + 30;
+        if (f.x > w + 30) f.x = -30;
+        ctx.globalAlpha = f.a;
+        if (f.sprite < 0) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.size / 2, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+        } else {
+          const c = Math.cos(f.angle) * dpr;
+          const si = Math.sin(f.angle) * dpr;
+          ctx.setTransform(c, si, -si, c, f.x * dpr, f.y * dpr);
+          ctx.drawImage(sprites[f.sprite], -f.size / 2, -f.size / 2, f.size, f.size);
+        }
       }
+      ctx.globalAlpha = 1;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -108,6 +185,25 @@ export function Snow() {
       aria-hidden
       className="pointer-events-none fixed inset-0 z-40 h-full w-full"
     />
+  );
+}
+
+/* ─────────── Колпак Деда Мороза на логотипе ─────────── */
+
+export function SantaHat() {
+  const on = useNewYear();
+  if (!on) return null;
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 64 52"
+      className="pointer-events-none absolute -top-2 -left-3.5 z-10 h-6 w-auto -rotate-[18deg] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] md:-top-2.5 md:h-7"
+    >
+      <path d="M8 40 C 12 18, 30 4, 46 8 C 54 10, 58 20, 56 30 L 50 26 C 46 18, 36 16, 30 22 C 24 28, 22 34, 22 40 Z" fill="#c8102e" />
+      <path d="M46 8 C 54 10, 58 20, 56 30 L 52 28 C 52 20, 50 14, 46 8 Z" fill="#9b0b23" />
+      <rect x="4" y="36" width="34" height="11" rx="5.5" fill="#f7fbff" />
+      <circle cx="56" cy="32" r="6.5" fill="#f7fbff" />
+    </svg>
   );
 }
 
